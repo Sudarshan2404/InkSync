@@ -1,10 +1,15 @@
 import { z } from "zod";
 
 export const userSchema = z.object({
-  username: z.string().min(6).max(20),
-  password: z.string().min(6),
-  name: z.string(),
-  email: z.email(),
+  username: z
+    .string({ message: "Cannot be anything other than a string" })
+    .min(3, { message: "username should contain atlest 3 characters" })
+    .max(20, { message: "username should contain atlest 3 characters" }),
+  password: z
+    .string()
+    .min(6, { message: "Password should contain atlest 6 characters" }),
+  name: z.string({ message: "Cannot be anything other than a string" }),
+  email: z.email({ message: "Input a propper email address" }),
 });
 
 export const SignInschema = z.object({
