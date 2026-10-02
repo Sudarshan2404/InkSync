@@ -3,25 +3,32 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "exports": {
+    "./db": "./src/index.ts"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "migration:plan": "prisma migration plan",
+    "migration:status": "prisma migration status",
+    "db:migrate": "prisma db migrate --advance-ref db",
+    "db:verify": "prisma db verify",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "26.2.0",
+    "prisma": "8.0.0-rc.19"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
-  "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
-    "@prisma/cli-engine": "0.2.3",
-    "@types/node": "26.2.0",
-    "prisma": "8.0.0-rc.10"
-  },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "7.10.0",
-    "@prisma/orm-postgres": "8.0.0-rc.8",
-    "dotenv": "^17.4.2",
-    "pg": "^8.23.0"
+    "@prisma/cli-engine": "0.6.2",
+    "@prisma/client": "^7.10.0",
+    "@prisma/orm-postgres": "8.0.0-rc.13",
+    "dotenv": "^17.4.2"
   }
 }
