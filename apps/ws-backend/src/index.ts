@@ -11,7 +11,10 @@ wss.on("connection", (ws, req) => {
 
   const queryParams = new URLSearchParams(url.split("?")[1]);
 
-  const token = queryParams.get("token");
+  const token = req.headers.cookie
+    ?.split(";")
+    .map((cookie) => cookie.trim().split("="))
+    .find(([name]) => name === "Inksync_token")?.[1];
   ws.on("message", (data) => {
     ws.send("PONG");
   });

@@ -20,3 +20,10 @@ export const SignInschema = z.object({
 export const createRoomSchema = z.object({
   name: z.string().min(3).max(20),
 });
+
+export type userType = {
+  email: string;
+  username: string;
+  name: string;
+  password: string;
+};

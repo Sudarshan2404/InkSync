@@ -1,8 +1,7 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "@repo/backend-common/config";
-import { userSchema, SignInschema } from "@repo/common/types";
-import { db } from "@repo/database/db";
+import { createToken } from "../services/createToken.service.js";
+import { userSchema, SignInschema, userType } from "@repo/common/types";
+import { db } from "@repo/database";
 import bcrypt from "bcrypt";
 
 export const signIn = async (req: Request, res: Response) => {
@@ -15,11 +14,11 @@ export const signIn = async (req: Request, res: Response) => {
     }
 
     const { username, password } = data.data;
-    const user = await db.orm.public.user.findFirst({
-      where: {
-        username,
-      },
-    });
+    const users = await db.orm.public!.User!.where((u: any) =>
+      u.username.eq(username),
+    );
+
+    const user = await users.first();
 
     if (!user) {
       return res
@@ -27,7 +26,7 @@ export const signIn = async (req: Request, res: Response) => {
         .json({ success: false, message: "User doesnt exist" });
     }
 
-    const matchPass = bcrypt.compare(password, user.password);
+    const matchPass = await bcrypt.compare(password, user.password);
 
     if (!matchPass) {
       return res
@@ -35,16 +34,30 @@ export const signIn = async (req: Request, res: Response) => {
         .json({ success: false, message: "Passwor did not match" });
     }
 
+    const inksync_token = await createToken(user.id);
+
+    if (!inksync_token) {
+      return res.status(500).json({
+        success: false,
+        message: "Unable to create authentication token",
+      });
+    }
+
     res
       .status(200)
-      .cookie("inksync_token", {
+      .cookie("inksync_token", inksync_token, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "PRODUCTION",
-        maxAge: "7*24*60*60*1000",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
       })
       .json({ success: true, message: "Logged in successfully" });
-  } catch (error) {}
+  } catch (error) {
+    res
+      .status(500)
+      .json({ success: false, message: "Internal Server Error occured" });
+    console.error("An Error occured while signing in ", error);
+  }
 };
 
 export const signUp = async (req: Request, res: Response) => {
@@ -56,6 +69,55 @@ export const signUp = async (req: Request, res: Response) => {
         message: data.error.flatten().fieldErrors,
       });
     }
+
+    const { name, username, email, password } = data.data;
+
+    const userExist = await db.orm
+      .public!.User!.where((u: any) => u.email.eq(email))
+      .first();
+
+    if (userExist && userExist != null) {
+      return res
+        .status(400)
+        .json({ success: false, message: "User already exist try signing in" });
+    }
+
+    console.log(userExist);
+    const usernameExist = await db.orm
+      .public!.User!.where((u: any) => u.username.eq(username))
+      .first();
+    console.log(usernameExist);
+    if (usernameExist && usernameExist != null) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Username already taken" });
+    }
+
+    const user = await db.orm.public!.User!.create({
+      name,
+      username,
+      email,
+      password,
+    });
+
+    const inksync_token = await createToken(user.id);
+
+    if (!inksync_token) {
+      return res.status(500).json({
+        success: false,
+        message: "Unable to create authentication token",
+      });
+    }
+
+    return res
+      .status(200)
+      .cookie("inksync_token", inksync_token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "PRODUCTION",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      })
+      .json({ success: true, message: "User succesfully registered" });
   } catch (error) {
     console.error("An error occured while singinup the user ", error);
     res.status(500).json({
