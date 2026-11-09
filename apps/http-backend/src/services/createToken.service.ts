@@ -7,7 +7,7 @@ export const createToken = async (id: String) => {
 
     if (!jwtSecret) throw new Error("NO JWT_SECRET MEntioned");
 
-    const token = await jwt.sign(id, jwtSecret);
+    const token = await jwt.sign({ userId: id }, jwtSecret);
 
     return token;
   } catch (error) {

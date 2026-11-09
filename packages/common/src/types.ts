@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Request } from "express";
 
 export const userSchema = z.object({
   username: z
@@ -26,4 +27,8 @@ export type userType = {
   username: string;
   name: string;
   password: string;
+};
+
+export type AuthenticatedRequest = Request & {
+  userId?: string;
 };

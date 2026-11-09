@@ -1,14 +1,11 @@
 import { Request, Response } from "express";
 import { room } from "@repo/database";
 import { generateSlug } from "../services/roomSlug.service.js";
-
-type AuthenticatedRequest = Request & {
-  userId?: string;
-};
+import { AuthenticatedRequest } from "@repo/common/types";
 
 export const createroom = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { name } = req.body();
+    const { name } = req.body;
 
     if (typeof name != "string") {
       return res.status(400).json({
@@ -30,6 +27,7 @@ export const createroom = async (req: AuthenticatedRequest, res: Response) => {
       success: false,
       message: "Room created successfully",
       payload: {
+        roomId: rooms.id,
         roomSlug: rooms.slug,
       },
     });

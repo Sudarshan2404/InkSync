@@ -3,6 +3,7 @@ import { createToken } from "../services/createToken.service.js";
 import { userSchema, SignInschema, userType } from "@repo/common/types";
 import { db } from "@repo/database";
 import bcrypt from "bcrypt";
+import { SALT_ROUNDS } from "@repo/backend-common/config";
 
 export const signIn = async (req: Request, res: Response) => {
   try {
@@ -82,7 +83,6 @@ export const signUp = async (req: Request, res: Response) => {
         .json({ success: false, message: "User already exist try signing in" });
     }
 
-    console.log(userExist);
     const usernameExist = await db.orm
       .public!.User!.where((u: any) => u.username.eq(username))
       .first();
@@ -93,11 +93,13 @@ export const signUp = async (req: Request, res: Response) => {
         .json({ success: false, message: "Username already taken" });
     }
 
+    const hashedPass = bcrypt.hash(password, SALT_ROUNDS);
+
     const user = await db.orm.public!.User!.create({
       name,
       username,
       email,
-      password,
+      password: hashedPass,
     });
 
     const inksync_token = await createToken(user.id);
