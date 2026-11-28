@@ -22,9 +22,10 @@ export const signIn = async (req: Request, res: Response) => {
     const user = await users.first();
 
     if (!user) {
-      return res
-        .status(400)
-        .json({ success: false, message: "User doesnt exist" });
+      return res.status(400).json({
+        success: false,
+        message: "User dont exist, create a new account",
+      });
     }
 
     const matchPass = await bcrypt.compare(password, user.password);
@@ -32,7 +33,7 @@ export const signIn = async (req: Request, res: Response) => {
     if (!matchPass) {
       return res
         .status(400)
-        .json({ success: false, message: "Passwor did not match" });
+        .json({ success: false, message: "Password did not match" });
     }
 
     const inksync_token = await createToken(user.id);
