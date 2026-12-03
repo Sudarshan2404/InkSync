@@ -6,6 +6,12 @@ export function middleware(req: Request, res: Response, next: NextFunction) {
   try {
     const token = req.cookies.inksync_token;
 
+    if (!token) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Not Authenticated" });
+    }
+
     const decoded: { userId: String } = jwt.verify(token, JWT_SECRET) as {
       userId: String;
     };

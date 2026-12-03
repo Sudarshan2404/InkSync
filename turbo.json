@@ -5,7 +5,8 @@
     "build": {
       "dependsOn": ["^build", "^contract:emit"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"],
+      "env": ["JWT_SECRET", "DATABASE_URL", "BACKEND_URL"]
     },
     "lint": {
       "dependsOn": ["^lint"]

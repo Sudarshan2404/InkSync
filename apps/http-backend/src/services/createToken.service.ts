@@ -1,13 +1,12 @@
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "@repo/backend-common/config";
 
-export const createToken = async (id: String) => {
+export const createToken = async (id: string) => {
   try {
-    const jwtSecret = JWT_SECRET;
+    const jwtSecret = process.env.JWT_SECRET;
 
     if (!jwtSecret) throw new Error("NO JWT_SECRET MEntioned");
 
-    const token = await jwt.sign({ userId: id }, jwtSecret);
+    const token = jwt.sign({ userId: id }, jwtSecret);
 
     return token;
   } catch (error) {

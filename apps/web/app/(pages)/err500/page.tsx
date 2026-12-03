@@ -1,0 +1,10 @@
+export default function Err500() {
+  return (
+    <>
+      <div>
+        <h1>500</h1>
+        <h2>Internal Server Error</h2>
+      </div>
+    </>
+  );
+}

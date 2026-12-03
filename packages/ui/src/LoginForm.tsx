@@ -24,6 +24,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     if (!usernameRef.current?.value && !passwordRef.current?.value) {
       toast.error("Username & Password cannot be empty", {
         position: "top-right",
+        toastId: "upToast",
       });
       return;
     }
@@ -156,7 +157,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
           </div>
         </div>
       </div>
-      <ToastContainer />
+      <ToastContainer className="ui:w-[50px]" />
     </div>
   );
 }

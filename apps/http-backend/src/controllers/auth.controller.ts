@@ -50,7 +50,8 @@ export const signIn = async (req: Request, res: Response) => {
       .cookie("inksync_token", inksync_token, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "PRODUCTION",
+        secure: false,
+        path: "/",
         maxAge: 7 * 24 * 60 * 60 * 1000,
       })
       .json({ success: true, message: "Logged in successfully" });
@@ -126,5 +127,23 @@ export const signUp = async (req: Request, res: Response) => {
     res.status(500).json({
       message: "AN Server Error Occured",
     });
+  }
+};
+
+export const userInfo = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).userId as string;
+
+    const userInfo = await db.orm
+      .public!.User!.select("username", "email", "name", "id")
+      .where({ id: userId })
+      .first();
+
+    res.status(200).json({ success: true, payload: { user: userInfo } });
+  } catch (error) {
+    console.error("an error occured while getting userInfo ", error);
+    res
+      .status(500)
+      .json({ success: false, message: "An Internal server error occured" });
   }
 };
